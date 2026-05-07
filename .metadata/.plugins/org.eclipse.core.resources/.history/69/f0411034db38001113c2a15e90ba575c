@@ -1,0 +1,26 @@
+package com.example.demo.util;
+
+import org.springframework.beans.BeanUtils;
+
+import com.example.demo.dto.UserDto;
+import com.example.demo.entity.User;
+
+public class UserUtil 
+{
+	public static UserDto toUserDto(User user)
+	{
+		UserDto userDto = new UserDto();
+		BeanUtils.copyProperties(user, userDto);
+		
+		return userDto;
+	}
+	
+	public static User toUserEntity(UserDto userDto)
+	{
+		User user = new User();
+		BeanUtils.copyProperties(userDto, user);
+		
+		return user;
+	}
+
+}

@@ -1,0 +1,36 @@
+package com.example.demo.util;
+
+import org.springframework.beans.BeanUtils;
+
+import com.example.demo.dto.GameStatsDto;
+import com.example.demo.entity.GameStats;
+
+public class GameUtil 
+{
+	public static GameStatsDto toGameStatsDto(GameStats gameStats)
+	{
+		if(gameStats == null)
+			return null;
+		
+		GameStatsDto gameStatsDto = new GameStatsDto();
+		BeanUtils.copyProperties(gameStats, gameStatsDto);
+		
+		if(gameStats.getUser() != null)
+		{
+			gameStatsDto.setUserId(gameStats.getUser().getId());
+		}
+ 
+		return gameStatsDto;
+	}
+	
+	public static GameStats toGameStatsEntity(GameStatsDto gameStatsDto)
+	{
+		if(gameStatsDto == null)
+			return null;
+		
+		GameStats gameStats = new GameStats();
+		BeanUtils.copyProperties(gameStatsDto, gameStats);
+		
+		return gameStats;
+	}
+}

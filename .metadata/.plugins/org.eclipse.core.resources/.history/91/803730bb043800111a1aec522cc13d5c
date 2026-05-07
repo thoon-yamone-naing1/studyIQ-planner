@@ -1,0 +1,24 @@
+package com.example.demo.service;
+
+import org.springframework.stereotype.Service;
+
+import com.example.demo.dao.UserDao;
+import com.example.demo.dto.UserDto;
+import com.example.demo.entity.User;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserService 
+{
+	private final UserDao userDao;
+	
+	public UserDto getUserProfile(Long userId)
+	{
+		User user = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException());
+		
+		return convertToUserDto(user);
+	}
+
+}

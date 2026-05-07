@@ -1,0 +1,142 @@
+/* 1. The Overlay: Dims the background when the picker is open */
+.temporal-datepicker-wrapper::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-blur: 2px;
+    z-index: 90;
+}
+
+/* 2. The Calendar Popup: Solid background & Centered */
+.temporal-datepicker-wrapper .react-datepicker {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 100 !important;
+    background-color: #030711 !important; 
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 1.5rem !important;
+    box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5) !important;
+    color: white !important;
+    padding: 10px;
+}
+
+/* 3. Calendar Internals */
+.temporal-datepicker-wrapper .react-datepicker__header {
+    background-color: transparent !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.temporal-datepicker-wrapper .react-datepicker__current-month,
+.temporal-datepicker-wrapper .react-datepicker__day-name {
+    color: #818cf8 !important;
+    text-transform: uppercase;
+    font-size: 11px !important;
+    font-weight: 900 !important;
+    letter-spacing: 0.2em !important;
+    padding: 10px 0 !important;
+}
+
+.temporal-datepicker-wrapper .react-datepicker__day {
+    color: #94a3b8 !important;
+    width: 2.5rem !important;
+    line-height: 2.5rem !important;
+    margin: 0.2rem !important;
+}
+
+.temporal-datepicker-wrapper .react-datepicker__day:hover {
+    background-color: rgba(99, 102, 241, 0.2) !important;
+    color: white !important;
+}
+
+.temporal-datepicker-wrapper .react-datepicker__day--selected {
+    background-color: #6366f1 !important;
+    color: white !important;
+    font-weight: bold !important;
+}
+
+/* 4. Year Dropdown Styling */
+.temporal-datepicker-wrapper .react-datepicker__year-select {
+    background-color: #0b1224 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 0.5rem !important;
+    color: white !important;
+    padding: 5px 10px !important;
+    font-size: 12px !important;
+    font-weight: bold !important;
+    outline: none !important;
+}
+
+/* 5. The Time Selector Concept */
+.time-selector-concept {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 110 !important;
+    width: 280px !important;
+    background-color: #030711 !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.9) !important;
+}
+
+/* SCROLL SNAPPING LOGIC */
+.snap-scroll-container {
+    scroll-snap-type: y mandatory;
+    overscroll-behavior-y: contain;
+    scrollbar-width: none;
+    scroll-behavior: smooth; /* Enable smooth scrolling */
+}
+
+.snap-scroll-container::-webkit-scrollbar {
+    display: none;
+}
+
+.snap-item {
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px; 
+    transition: all 0.2s ease;
+}
+
+/* Highlight center zone */
+.time-picker-center-overlay {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 40px;
+    transform: translateY(-50%);
+    border-top: 1px solid rgba(99, 102, 241, 0.3);
+    border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+    background: rgba(99, 102, 241, 0.05);
+    pointer-events: none;
+    z-index: 5;
+}
+
+@keyframes point-float {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(-15px) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-50px) scale(1);
+  }
+}
+
+.animate-point-pop {
+  animation: point-float 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  text-shadow: 0 0 12px rgba(52, 211, 153, 0.5);
+  pointer-events: none;
+  white-space: nowrap;
+}

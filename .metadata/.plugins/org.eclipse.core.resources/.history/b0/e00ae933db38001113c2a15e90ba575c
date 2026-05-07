@@ -1,0 +1,91 @@
+package com.example.demo.service;
+
+import org.springframework.stereotype.Service;
+
+import com.example.demo.dao.UserDao;
+import com.example.demo.dto.UserDto;
+import com.example.demo.dto.UserStatusDto;
+import com.example.demo.entity.GameStats;
+import com.example.demo.entity.StudyTask;
+import com.example.demo.entity.User;
+import com.example.demo.exception.UserNotFoundException;
+import com.example.demo.util.GameUtil;
+import com.example.demo.util.StudyTaskUtil;
+import com.example.demo.util.UserUtil;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserService 
+{
+	private final UserDao userDao;
+	
+	public UserDto getUserProfile(Long userId)
+	{
+		User user = userDao.findById(userId).orElseThrow(() -> new UserNotFoundException());
+		
+		// 1. Convert basic info using the pure Util
+		UserDto userDto = UserUtil.toUserDto(user);
+		
+		// 2. Calculate the Status logic inside the Service
+		UserStatusDto userStatusDto = calculateStatus(user);
+		userDto.setStatus(userStatusDto);
+		
+		// 3. Map collections manually in the Service
+		userDto.setTasks(user.getTasks()
+				             .stream()
+				             .map(StudyTaskUtil::toStudyTaskDto)
+				             .toList());
+		
+		userDto.setGameHistory(user.getGameHistory()
+				                   .stream()
+				                   .map(GameUtil::toGameStatsDto)
+				                   .toList());
+		
+		return userDto;
+	}
+	
+	private UserStatusDto calculateStatus(User user)
+	{
+		UserStatusDto userStatusDto = new UserStatusDto();
+		userStatusDto.setUsername(user.getUsername());
+		
+		// Calculate total tasks completed
+		int completedTasks = (int) user.getTasks()
+				                       .stream()
+				                       .filter(StudyTask::isCompleted)
+				                       .count();
+		
+		// Calculate points (10 per task + game scores)
+		int taskPoints = completedTasks * 10;
+		int gamePoints = user.getGameHistory()
+				             .stream()
+				             .mapToInt(GameStats::getPointsEarned)
+				             .sum();
+		
+		int totalStars = user.getGameHistory()
+				             .stream()
+				             .mapToInt(GameStats::getStarsEarned)
+				             .sum(); 
+		
+		int totalPoints = taskPoints + gamePoints;
+		
+		userStatusDto.setTotalTasksCompleted(completedTasks);
+		userStatusDto.setTotalPoints(totalPoints);
+		userStatusDto.setTotalStarsCollected(totalStars);
+		
+		// Game Unlock Gates
+		userStatusDto.setCanUnlockGame2(completedTasks >= 3 && totalPoints >= 60);
+		userStatusDto.setCanUnlockGame3(completedTasks >= 5 && totalPoints >= 100);
+		
+		return userStatusDto;
+	}
+	
+	
+	
+	
+	
+	
+
+}

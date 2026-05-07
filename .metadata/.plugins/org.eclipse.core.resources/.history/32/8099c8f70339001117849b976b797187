@@ -1,0 +1,94 @@
+package com.example.demo.service;
+
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import com.example.demo.dao.RoleDao;
+import com.example.demo.dao.UserDao;
+import com.example.demo.dto.RegisterDto;
+import com.example.demo.entity.Role;
+import com.example.demo.entity.User;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService 
+{
+	private final RoleDao roleDao;
+	private final UserDao userDao;
+	private final PasswordEncoder passwordEncoder;
+	private final AuthenticationManager authenticationManager;
+
+	public String login(String username, String password) 
+	{
+		var auth = new UsernamePasswordAuthenticationToken(username, password);
+		Authentication authentication = authenticationManager.authenticate(auth);
+		SecurityContextHolder.getContext().setAuthentication(authentication);
+		StringBuilder sb = new StringBuilder();
+
+		for (var authority : authentication.getAuthorities()) 
+		{
+			if (authority.getAuthority().startsWith("ROLE_")) 
+			{
+				sb.append(authority);
+			}
+		}
+		System.out.println("===================" + sb.toString());
+		return sb.toString();
+	}
+
+	  @Transactional
+	    public String register(RegisterDto registerDto) 
+	    {
+	        if (userDao.existsByUsername(registerDto.username())) 
+	        {
+	            return "Username already taken!";
+	        }
+
+	        User user = new User(registerDto.username(), 
+	        		             passwordEncoder.encode(registerDto.password()),
+	        		             registerDto.email());
+
+	       
+	        Role userRole = roleDao.findByRoleName("ROLE_USER")
+	                               .orElseThrow(() -> new RuntimeException(registerDto.username() + " not found"));
+	        
+	        user.addRole(userRole);
+	        userDao.save(user);
+
+	        return "Registration successful! You can now login to access all features.";
+	     }
+
+	@Transactional
+	public void init() 
+	{
+		Role admin = new Role();
+		admin.setRoleName("ROLE_ADMIN");
+
+		Role user = new Role();
+		user.setRoleName("ROLE_USER");
+
+		Role guest = new Role();
+		guest.setRoleName("ROLE_GUEST");
+
+		// User
+//		User user1 = new User("Wisteria", passwordEncoder.encode("12345"), "wisteria@mail.com");
+//		user1.addRole(roleDao.save(admin));
+//		userDao.save(user1);
+//
+//
+//		User user2 = new User("frieren", passwordEncoder.encode("12345"), "frieren@mail.com");
+//		user2.addRole(roleDao.save(user));
+//		userDao.save(user2);
+//
+//		User user3 = new User("himmel", passwordEncoder.encode("12345"), "himmel@mail.com");
+//		user3.addRole(roleDao.save(guest));
+//		userDao.save(user3);
+
+	}
+
+}
